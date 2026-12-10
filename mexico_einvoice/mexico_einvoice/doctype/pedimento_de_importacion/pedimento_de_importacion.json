@@ -1,0 +1,216 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:numero_pedimento",
+ "creation": "2026-11-27 20:01:20.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "numero_pedimento",
+  "fecha",
+  "clave_pedimento",
+  "column_break_1",
+  "company",
+  "aduana",
+  "patente",
+  "agente_aduanal",
+  "tipo_cambio",
+  "section_oc",
+  "ordenes_compra",
+  "section_notes",
+  "documento",
+  "notas"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "description": "15 dígitos. Ej: 25 47 3807 5001234 (año, aduana, patente, número). Se guarda en el formato SAT con dos espacios.",
+   "fieldname": "numero_pedimento",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Número de Pedimento",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "fecha",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Fecha de Pedimento",
+   "reqd": 1
+  },
+  {
+   "default": "A1",
+   "description": "A1 importación definitiva, A3 temporal, etc.",
+   "fieldname": "clave_pedimento",
+   "fieldtype": "Data",
+   "label": "Clave de Pedimento"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Empresa",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "description": "Se llena desde el número (dígitos 3-4) si se deja vacío",
+   "fieldname": "aduana",
+   "fieldtype": "Data",
+   "label": "Aduana"
+  },
+  {
+   "description": "Se llena desde el número (dígitos 5-8) si se deja vacío",
+   "fieldname": "patente",
+   "fieldtype": "Data",
+   "label": "Patente Agente Aduanal"
+  },
+  {
+   "fieldname": "agente_aduanal",
+   "fieldtype": "Data",
+   "label": "Agente Aduanal"
+  },
+  {
+   "fieldname": "tipo_cambio",
+   "fieldtype": "Float",
+   "label": "Tipo de Cambio"
+  },
+  {
+   "fieldname": "section_oc",
+   "fieldtype": "Section Break",
+   "label": "Órdenes de Compra"
+  },
+  {
+   "description": "Una o varias órdenes de compra amparadas por este pedimento",
+   "fieldname": "ordenes_compra",
+   "fieldtype": "Table",
+   "label": "Órdenes de Compra",
+   "options": "Pedimento Orden de Compra"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Notas"
+  },
+  {
+   "fieldname": "documento",
+   "fieldtype": "Attach",
+   "label": "Pedimento (PDF)"
+  },
+  {
+   "fieldname": "notas",
+   "fieldtype": "Small Text",
+   "label": "Notas"
+  }
+ ],
+ "in_create": 1,
+ "links": [],
+ "modified": "2026-12-10 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mexico Einvoice",
+ "name": "Pedimento de Importacion",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "fecha,aduana,company",
+ "sort_field": "fecha",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "numero_pedimento",
+ "track_changes": 1
+}

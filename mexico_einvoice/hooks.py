@@ -8,7 +8,7 @@ app_license = "MIT"
 # Includes in <head>
 # ------------------
 
-after_migrate = ["mexico_einvoice.cfdi.setup"]
+after_migrate = ["mexico_einvoice.cfdi.setup", "mexico_einvoice.pedimento.setup"]
 
 fixtures = [
     "Tax Type",
@@ -117,11 +117,20 @@ doc_events = {
         "before_validate": [
             "mexico_einvoice.company_taxes.align_taxes_with_company",
             "mexico_einvoice.cfdi.set_cfdi_defaults",
+            "mexico_einvoice.pedimento.sales_invoice_before_validate",
         ],
         "before_submit": "mexico_einvoice.utils.generate_einvoice",
         "on_cancel": "mexico_einvoice.utils.cancel_einvoice_on_cancel",
     },
     "Payment Entry": {"before_submit": "mexico_einvoice.utils.update_payment"},
+    "Purchase Receipt": {
+        "before_validate": "mexico_einvoice.pedimento.purchase_receipt_before_validate",
+        "on_submit": "mexico_einvoice.pedimento.purchase_receipt_on_submit",
+    },
+    "Purchase Invoice": {
+        "before_validate": "mexico_einvoice.pedimento.purchase_invoice_before_validate",
+        "on_submit": "mexico_einvoice.pedimento.purchase_invoice_on_submit",
+    },
     "Quotation": {"before_validate": "mexico_einvoice.company_taxes.align_taxes_with_company"},
     "Sales Order": {"before_validate": "mexico_einvoice.company_taxes.align_taxes_with_company"},
     "Delivery Note": {"before_validate": "mexico_einvoice.company_taxes.align_taxes_with_company"},
