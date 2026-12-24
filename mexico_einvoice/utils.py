@@ -160,6 +160,9 @@ def get_items(doc):
                     )
                 taxes.append({"type": tax.mexico_tax_type, "rate": tax.rate / 100})
 
+        # Pedimento(s) de importación -> Información Aduanera (NumeroPedimento)
+        customs_keys = [p.strip() for p in (item.get("pedimento") or "").split(",") if p.strip()]
+
         items.append(
             {
                 "quantity": item.qty,
@@ -172,6 +175,8 @@ def get_items(doc):
                 },
             }
         )
+        if customs_keys:
+            items[-1]["customs_keys"] = customs_keys
     return items
 
 
