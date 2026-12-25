@@ -8,7 +8,20 @@ app_license = "MIT"
 # Includes in <head>
 # ------------------
 
-after_migrate = ["mexico_einvoice.cfdi.setup", "mexico_einvoice.pedimento.setup"]
+after_migrate = [
+    "mexico_einvoice.cfdi.setup",
+    "mexico_einvoice.pedimento.setup",
+    "mexico_einvoice.payroll.setup",
+]
+
+jinja = {
+    "methods": [
+        "mexico_einvoice.payroll.cfdi_qr",
+        "mexico_einvoice.payroll.importe_con_letra",
+        "mexico_einvoice.payroll.sat_label",
+        "mexico_einvoice.payroll.is_exento_total",
+    ]
+}
 
 fixtures = [
     "Tax Type",
@@ -38,6 +51,7 @@ fixtures = [
 doctype_js = {
     "Sales Invoice": "public/js/sales_invoice.js",
     "Payment Entry": "public/js/payment_entry.js",
+    "Salary Slip": "public/js/salary_slip.js",
 }
 
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
@@ -123,6 +137,10 @@ doc_events = {
         "on_cancel": "mexico_einvoice.utils.cancel_einvoice_on_cancel",
     },
     "Payment Entry": {"before_submit": "mexico_einvoice.utils.update_payment"},
+    "Salary Slip": {
+        "before_submit": "mexico_einvoice.payroll.stamp_salary_slip",
+        "on_cancel": "mexico_einvoice.payroll.cancel_salary_slip",
+    },
     "Purchase Receipt": {
         "before_validate": "mexico_einvoice.pedimento.purchase_receipt_before_validate",
         "on_submit": "mexico_einvoice.pedimento.purchase_receipt_on_submit",

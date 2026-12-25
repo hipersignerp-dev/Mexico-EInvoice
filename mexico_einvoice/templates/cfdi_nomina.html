@@ -1,0 +1,158 @@
+{%- set emp = frappe.get_doc("Employee", doc.employee) -%}
+{%- set co = frappe.get_doc("Company", doc.company) -%}
+{%- set cur = doc.currency or "MXN" -%}
+{%- set ns = namespace(grav=0, exen=0, otros=0) -%}
+<style>
+  .nom { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9.5px; color: #1f2933; }
+  .nom h1 { font-size: 16px; margin: 0; color: #0b3d5c; letter-spacing: .3px; }
+  .nom .muted { color: #6b7280; }
+  .nom .head { display: flex; justify-content: space-between; align-items: flex-start;
+               border-bottom: 3px solid #0b3d5c; padding-bottom: 8px; margin-bottom: 10px; }
+  .nom .badge { display: inline-block; background: #0b3d5c; color: #fff; padding: 2px 8px;
+                border-radius: 10px; font-size: 9px; margin-top: 4px; }
+  .nom .grid { display: flex; gap: 10px; margin-bottom: 10px; }
+  .nom .card { flex: 1; border: 1px solid #d8dee6; border-radius: 6px; padding: 7px 9px; }
+  .nom .card h3 { font-size: 10px; margin: 0 0 5px; color: #0b3d5c; text-transform: uppercase; letter-spacing: .5px; }
+  .nom table.kv td { padding: 1.5px 0; vertical-align: top; }
+  .nom table.kv td:first-child { color: #6b7280; width: 42%; }
+  .nom table.lines { width: 100%; border-collapse: collapse; }
+  .nom table.lines th { background: #eef3f8; color: #0b3d5c; font-weight: 600; text-align: left;
+                        padding: 4px 5px; border-bottom: 1px solid #c9d4e0; }
+  .nom table.lines td { padding: 3px 5px; border-bottom: 1px solid #eef1f4; }
+  .nom .r { text-align: right; }
+  .nom .tot { width: 46%; margin-left: auto; border-collapse: collapse; margin-top: 6px; }
+  .nom .tot td { padding: 3px 6px; }
+  .nom .tot tr.net td { background: #0b3d5c; color: #fff; font-weight: 700; font-size: 11px; }
+  .nom .letra { margin-top: 6px; font-style: italic; }
+  .nom .stamp { display: flex; gap: 10px; margin-top: 12px; border-top: 1px solid #d8dee6; padding-top: 8px; }
+  .nom .stamp .qr img { width: 105px; height: 105px; }
+  .nom .mono { font-family: "Courier New", monospace; font-size: 7px; word-break: break-all; color: #374151; }
+  .nom .sign { margin-top: 26px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .nom .sign .line { width: 45%; border-top: 1px solid #1f2933; text-align: center; padding-top: 3px; }
+  .nom .legal { font-size: 8px; color: #6b7280; width: 50%; }
+</style>
+
+<div class="nom">
+  <div class="head">
+    <div>
+      <h1>{{ co.company_name }}</h1>
+      <div>RFC: <b>{{ co.tax_id or "" }}</b></div>
+      {% if co.mx_registro_patronal %}<div>Registro patronal: {{ co.mx_registro_patronal }}</div>{% endif %}
+      {% if co.mx_curp %}<div>CURP: {{ co.mx_curp }}</div>{% endif %}
+    </div>
+    <div class="r">
+      <div style="font-size:13px; font-weight:700; color:#0b3d5c;">Recibo de Nómina</div>
+      <div class="muted">CFDI 4.0 · Complemento de Nómina 1.2</div>
+      <div>Recibo: <b>{{ doc.name }}</b>{% if doc.mx_folio %} · Folio {{ doc.mx_folio }}{% endif %}</div>
+      <div>Fecha de pago: <b>{{ frappe.utils.formatdate(doc.mx_fecha_pago or doc.posting_date, "dd/MMM/yyyy") }}</b></div>
+      <span class="badge">{{ "Nómina extraordinaria" if (doc.mx_tipo_nomina or "")[:1] == "E" else "Nómina ordinaria" }}</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Empleado</h3>
+      <table class="kv">
+        <tr><td>No. / Nombre</td><td><b>{{ emp.name }} - {{ emp.mx_nombre_fiscal or emp.employee_name }}</b></td></tr>
+        <tr><td>RFC</td><td>{{ emp.mx_rfc or "" }}</td></tr>
+        <tr><td>CURP</td><td>{{ emp.mx_curp or "" }}</td></tr>
+        <tr><td>NSS</td><td>{{ emp.mx_nss or "" }}</td></tr>
+        <tr><td>Régimen fiscal</td><td>{{ emp.mx_regimen_fiscal or "605" }} · Tipo régimen {{ (emp.mx_tipo_regimen or "")[:2] }}</td></tr>
+        <tr><td>Domicilio fiscal (CP)</td><td>{{ emp.mx_codigo_postal or "" }}</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Relación laboral</h3>
+      <table class="kv">
+        <tr><td>Puesto</td><td>{{ emp.designation or "" }}</td></tr>
+        <tr><td>Departamento</td><td>{{ (emp.department or "").rsplit(" - ", 1)[0] }}</td></tr>
+        <tr><td>Inicio relación laboral</td><td>{{ frappe.utils.formatdate(emp.date_of_joining, "dd/MMM/yyyy") if emp.date_of_joining else "" }}</td></tr>
+        <tr><td>Contrato / Jornada</td><td>{{ emp.mx_tipo_contrato or "" }}<br>{{ emp.mx_tipo_jornada or "" }}</td></tr>
+        <tr><td>SBC / SDI</td><td>{{ frappe.utils.fmt_money(emp.mx_sbc or 0, currency=cur) }} / {{ frappe.utils.fmt_money(emp.mx_sdi or 0, currency=cur) }}</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Periodo</h3>
+      <table class="kv">
+        <tr><td>Periodicidad</td><td>{{ emp.mx_periodicidad_pago or "" }}</td></tr>
+        <tr><td>Del</td><td>{{ frappe.utils.formatdate(doc.start_date, "dd/MMM/yyyy") }}</td></tr>
+        <tr><td>Al</td><td>{{ frappe.utils.formatdate(doc.end_date, "dd/MMM/yyyy") }}</td></tr>
+        <tr><td>Días pagados</td><td>{{ doc.payment_days }}</td></tr>
+        <tr><td>Uso CFDI · Método</td><td>CN01 · PUE</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card" style="flex:1.3">
+      <h3>Percepciones</h3>
+      <table class="lines">
+        <tr><th>SAT</th><th>Concepto</th><th class="r">Gravado</th><th class="r">Exento</th><th class="r">Total</th></tr>
+        {% for row in doc.earnings if row.amount and not row.statistical_component and not row.do_not_include_in_total %}
+          {%- set ex = row.amount if is_exento_total(row.salary_component) else ([row.mx_importe_exento or 0, row.amount]|min) -%}
+          {%- set ns.grav = ns.grav + row.amount - ex -%}{%- set ns.exen = ns.exen + ex -%}
+          <tr>
+            <td>{{ sat_label(row.salary_component) }}</td>
+            <td>{{ row.salary_component }}</td>
+            <td class="r">{{ frappe.utils.fmt_money(row.amount - ex, currency=cur) }}</td>
+            <td class="r">{{ frappe.utils.fmt_money(ex, currency=cur) }}</td>
+            <td class="r">{{ frappe.utils.fmt_money(row.amount, currency=cur) }}</td>
+          </tr>
+        {% endfor %}
+        <tr><td></td><td><b>Total percepciones</b></td>
+          <td class="r"><b>{{ frappe.utils.fmt_money(ns.grav, currency=cur) }}</b></td>
+          <td class="r"><b>{{ frappe.utils.fmt_money(ns.exen, currency=cur) }}</b></td>
+          <td class="r"><b>{{ frappe.utils.fmt_money(doc.gross_pay, currency=cur) }}</b></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Deducciones</h3>
+      <table class="lines">
+        <tr><th>SAT</th><th>Concepto</th><th class="r">Importe</th></tr>
+        {% for row in doc.deductions if row.amount and not row.statistical_component and not row.do_not_include_in_total %}
+          <tr>
+            <td>{{ sat_label(row.salary_component) }}</td>
+            <td>{{ row.salary_component }}</td>
+            <td class="r">{{ frappe.utils.fmt_money(row.amount, currency=cur) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="muted">Sin deducciones</td></tr>
+        {% endfor %}
+        <tr><td></td><td><b>Total deducciones</b></td>
+          <td class="r"><b>{{ frappe.utils.fmt_money(doc.total_deduction, currency=cur) }}</b></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <table class="tot">
+    <tr><td>Total percepciones</td><td class="r">{{ frappe.utils.fmt_money(doc.gross_pay, currency=cur) }}</td></tr>
+    <tr><td>Total deducciones</td><td class="r">- {{ frappe.utils.fmt_money(doc.total_deduction, currency=cur) }}</td></tr>
+    <tr class="net"><td>Neto a pagar</td><td class="r">{{ frappe.utils.fmt_money(doc.rounded_total or doc.net_pay, currency=cur) }}</td></tr>
+  </table>
+  <div class="letra">Importe con letra: {{ importe_con_letra(doc.rounded_total or doc.net_pay, cur) }}</div>
+
+  {% if doc.mx_uuid %}
+  <div class="stamp">
+    <div class="qr">{% set qr = cfdi_qr(doc.mx_verification_url) %}{% if qr %}<img src="{{ qr }}">{% endif %}</div>
+    <div style="flex:1">
+      <table class="kv">
+        <tr><td style="width:30%">Folio fiscal (UUID)</td><td><b>{{ doc.mx_uuid }}</b></td></tr>
+        <tr><td>Fecha y hora de certificación</td><td>{{ doc.mx_stamp_date or "" }}</td></tr>
+        <tr><td>No. de serie del certificado SAT</td><td>{{ doc.mx_sat_cert_number or "" }}</td></tr>
+        <tr><td>Estatus</td><td>{{ doc.mx_cfdi_status or "" }}</td></tr>
+      </table>
+      <div style="margin-top:4px"><b>Sello digital del CFDI</b><div class="mono">{{ doc.mx_signature or "" }}</div></div>
+      <div style="margin-top:3px"><b>Sello del SAT</b><div class="mono">{{ doc.mx_sat_signature or "" }}</div></div>
+      <div style="margin-top:3px"><b>Cadena original del complemento de certificación digital del SAT</b><div class="mono">{{ doc.mx_complement_string or "" }}</div></div>
+    </div>
+  </div>
+  {% else %}
+  <div class="stamp muted">Recibo sin timbrar (borrador). El folio fiscal aparecerá al enviar el recibo.</div>
+  {% endif %}
+
+  <div class="sign">
+    <div class="legal">Este documento es una representación impresa de un CFDI. Se puso a mi disposición el archivo XML
+      correspondiente y recibí la cantidad neta indicada, de conformidad con las percepciones y deducciones descritas.</div>
+    <div class="line">Firma del empleado</div>
+  </div>
+</div>
